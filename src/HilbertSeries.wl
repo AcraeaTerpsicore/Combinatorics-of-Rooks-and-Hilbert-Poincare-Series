@@ -7,6 +7,7 @@ BeginPackage["HilbertSeries`"];
 
 CellFromLL::usage = "CellFromLL[{x,y}] builds the unit square cell with lower-left corner {x,y}.";
 NormalizeCollection::usage = "NormalizeCollection[cells] canonicalizes and sorts a collection of cells.";
+ConnectedComponentsCells::usage = "ConnectedComponentsCells[cells] splits a collection into weakly connected components (cells sharing at least one vertex).";
 ConditionHashQ::usage = "ConditionHashQ[cells] checks the Qureshi Condition (#) on inner intervals (best-effort implementation).";
 ConditionHashPrimeQ::usage = "ConditionHashPrimeQ[cells] checks Condition (#') via reflection.";
 VerticesOfCollection::usage = "VerticesOfCollection[cells] returns all lattice vertices touched by the cells.";
@@ -63,6 +64,27 @@ VerticesOfCollection[cells_List] := Module[{verts},
     1
   ];
   DeleteDuplicates[DeleteCases[verts, {}]]
+];
+
+cellVertices[cell_] := Module[{ll = LowerLeft[cell]},
+  If[ll === {}, {}, {ll, ll + {1, 0}, ll + {0, 1}, ll + {1, 1}}]
+];
+
+ConnectedComponentsCells[cells_List] := Module[
+  {norm = NormalizeCollection[cells], verts, n, edges, g, comps},
+  n = Length[norm];
+  If[n == 0, Return[{}]];
+  verts = cellVertices /@ norm;
+  edges = Flatten[
+    Table[
+      If[Intersection[verts[[i]], verts[[j]]] =!= {}, UndirectedEdge[i, j], Sequence @@ {}],
+      {i, 1, n}, {j, i + 1, n}
+    ],
+    1
+  ];
+  g = Graph[Range[n], edges];
+  comps = ConnectedComponents[g];
+  norm[[#]] & /@ comps
 ];
 
 collectionDimension[cells_List] := Length[VerticesOfCollection[cells]] - Length[cells];
@@ -216,11 +238,24 @@ NonAttackingConfigurations[cells_List] := Module[
 ];
 
 (* Switching rook polynomial *)
-Options[SwitchingRookPolynomialData] = {Variable -> Symbol["t"]};
+Options[SwitchingRookPolynomialData] = {Variable -> Symbol["t"], FactorComponents -> True};
 
 SwitchingRookPolynomialData[cells_List, OptionsPattern[]] := Module[
-  {configs, variable = OptionValue[Variable], maxK, coeffs, levels, level, edges, graph, comps},
-  configs = NonAttackingConfigurations[cells];
+  {configs, variable = OptionValue[Variable], maxK, coeffs, levels, level, edges, graph, comps, norm, compsCells, compData, poly},
+  norm = NormalizeCollection[cells];
+  compsCells = ConnectedComponentsCells[norm];
+  If[OptionValue[FactorComponents] && Length[compsCells] > 1,
+    compData = SwitchingRookPolynomialData[#, Variable -> variable, FactorComponents -> True] & /@ compsCells;
+    poly = Times @@ (compData[[All, "Polynomial"]]);
+    Return[
+      <|
+        "Coefficients" -> CoefficientList[Expand[poly], variable],
+        "Polynomial" -> Expand[poly],
+        "RookNumber" -> Total[compData[[All, "RookNumber"]]]
+      |>
+    ];
+  ];
+  configs = NonAttackingConfigurations[norm];
   maxK = Max[Keys[configs]];
   coeffs = Table[0, {maxK + 1}];
   coeffs[[1]] = 1;
