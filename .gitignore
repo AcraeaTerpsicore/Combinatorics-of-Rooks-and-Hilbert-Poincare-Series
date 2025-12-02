@@ -1,0 +1,8 @@
+reference_paper/
+*.mx
+*.m~
+*.DS_Store
+build/
+.wolfram/
+.cache/
+*.log
