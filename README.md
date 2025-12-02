@@ -1,6 +1,6 @@
 # Hilbert Series and Switching Rook Polynomials (Wolfram Language)
 
-This repository provides a Wolfram Language implementation of the constructions from `reference_paper/HILBERT_Series_NEW.tex`. It builds switching rook polynomials, rook numbers, and Hilbert–Poincaré series for convex collections of cells that satisfy Condition (#) or its reflection (#').
+This repository provides a Wolfram Language implementation of the constructions from the paper ["Switching rook polynomial of collections of cells"](https://arxiv.org/abs/2511.22346). It builds switching rook polynomials, rook numbers, and Hilbert–Poincaré series for convex collections of cells that satisfy Condition (#) or its reflection (#').
 
 ## Layout
 - `src/HilbertSeries.wl` — package with all exported functions.
@@ -44,3 +44,5 @@ The script builds a $3 \times 2$ rectangle, verifies Condition (#) (best-effort)
 - [ ] **Exact Condition checks:** replace the current best-effort `ConditionHashQ/ConditionHashPrimeQ` with a certified implementation that exhaustively enumerates inner intervals as in Theorem 4.1 (status: not started).
 - [ ] **Recursive Hilbert decomposition:** add the Proposition 4.6 recursion via $\mathcal{P}', \mathcal{P}''$ and the exponent $d$ to compute Hilbert–Poincaré series without enumerating switch graphs (status: not started).
 - [ ] **Classical rook polynomial:** extend the API to produce $r_{\mathcal{P}}(t)$ alongside $\tilde r_{\mathcal{P}}(t)$, using the switch graph plus the $k!$ relation on rectangles and a general counting routine for non-attacking rooks (status: not started).
+- [ ] **Conjecture test harness:** implement the `TestConj` workflow from Section 2 to enumerate collections of rank $n$, compute both polynomials/regularity, and report counterexamples (status: not started).
+- [ ] **Rectangular closed forms:** add fast routines for boards $\mathcal{B}_{m,n}$ using $r_{\mathcal{B}_{m,n}}(t) = \sum_{k=0}^{\min\{m,n\}} \binom{m}{k} P(n,k) t^k$ and $r_k = k! \tilde r_k$ (Proposition 2.1) to bypass graph construction (status: not started).
