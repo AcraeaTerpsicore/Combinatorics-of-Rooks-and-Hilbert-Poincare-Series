@@ -38,3 +38,9 @@ The script builds a $3 \times 2$ rectangle, verifies Condition (#) (best-effort)
 - `HilbertSeriesData` skips the structural check when `AssumeCondition -> True`; otherwise it runs the built-in approximation of Condition (#)/(#').
 - The switch-equivalence classes follow Algorithm 2.6 of the paper: each coefficient counts connected components of the switch graph on $k$-rook configurations.
 - All files are ASCII-only; `reference_paper/` is intentionally ignored by Git.
+
+## Future extensions
+- [ ] **Exact Condition checks:** replace the current best-effort `ConditionHashQ/ConditionHashPrimeQ` with a certified implementation that exhaustively enumerates inner intervals as in Theorem 4.1 (status: not started).
+- [ ] **Recursive Hilbert decomposition:** add the Proposition 4.6 recursion via $\mathcal{P}', \mathcal{P}''$ and the exponent $d$ to compute Hilbert–Poincaré series without enumerating switch graphs (status: not started).
+- [ ] **Classical rook polynomial:** extend the API to produce $r_{\mathcal{P}}(t)$ alongside $\tilde r_{\mathcal{P}}(t)$, using the switch graph plus the $k!$ relation on rectangles and a general counting routine for non-attacking rooks (status: not started).
+- [ ] **Component factorization:** detect weakly connected components and multiply their switching polynomials/Hilbert series as in Remark 2.3 to avoid full cross-component configuration searches (status: not started).
